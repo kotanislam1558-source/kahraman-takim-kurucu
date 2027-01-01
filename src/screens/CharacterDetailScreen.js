@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CharacterImage from '../components/CharacterImage';
 import DifficultyBadge from '../components/DifficultyBadge';
+import StatBar from '../components/StatBar';
 import { useCharacters } from '../context/CharactersContext';
 import { colors } from '../theme/colors';
 
@@ -24,6 +25,13 @@ export default function CharacterDetailScreen({ route, navigation }) {
             <DifficultyBadge difficulty={character.difficulty} />
           </View>
           <Text style={styles.description}>{character.description}</Text>
+
+          <Text style={styles.sectionTitle}>Statlar</Text>
+          <View style={styles.stats}>
+            {Object.entries(character.stats).map(([name, value]) => (
+              <StatBar key={name} name={name} value={value} />
+            ))}
+          </View>
         </View>
       </ScrollView>
 
@@ -47,6 +55,8 @@ const styles = StyleSheet.create({
   roleRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 8 },
   role: { color: colors.textMuted, fontSize: 16 },
   description: { marginTop: 20, color: colors.textMuted, fontSize: 15, lineHeight: 22 },
+  sectionTitle: { marginTop: 32, color: colors.text, fontSize: 20, fontWeight: 'bold' },
+  stats: { marginTop: 16, gap: 16 },
   // Görselin üzerinde durması için normal akıştan çıkarılır.
   back: {
     position: 'absolute',
