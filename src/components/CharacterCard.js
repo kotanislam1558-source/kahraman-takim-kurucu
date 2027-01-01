@@ -1,36 +1,25 @@
-import { useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
-import { colors, difficultyColors } from '../theme/colors';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { colors } from '../theme/colors';
+import CharacterImage from './CharacterImage';
+import DifficultyBadge from './DifficultyBadge';
 
 // Listede tek bir karakteri gösterir: görsel, ad, rol ve renkli zorluk etiketi.
-export default function CharacterCard({ character }) {
-  // API'deki bazı görsel linkleri çalışmıyor; o zaman ismin baş harfi gösterilir.
-  const [imageFailed, setImageFailed] = useState(false);
-
+export default function CharacterCard({ character, onPress }) {
   return (
-    <View style={styles.card}>
-      {imageFailed ? (
-        <View style={[styles.image, styles.placeholder]}>
-          <Text style={styles.initial}>{character.name[0]}</Text>
-        </View>
-      ) : (
-        <Image
-          source={{ uri: character.image }}
-          style={styles.image}
-          onError={() => setImageFailed(true)}
-        />
-      )}
-
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+    >
+      <CharacterImage character={character} style={styles.image} initialSize={32} />
       <View style={styles.info}>
         <Text style={styles.name} numberOfLines={1}>
           {character.name}
         </Text>
         <Text style={styles.role}>{character.role}</Text>
-        <View style={[styles.badge, { backgroundColor: difficultyColors[character.difficulty] }]}>
-          <Text style={styles.badgeText}>{character.difficulty}</Text>
-        </View>
+        <DifficultyBadge difficulty={character.difficulty} />
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -43,17 +32,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: colors.surface,
   },
-  image: { width: 72, height: 72, borderRadius: 8, backgroundColor: colors.border },
-  placeholder: { alignItems: 'center', justifyContent: 'center' },
-  initial: { color: colors.primary, fontSize: 32, fontWeight: 'bold' },
+  pressed: { opacity: 0.8 },
+  image: { width: 72, height: 72, borderRadius: 8 },
   info: { flex: 1, gap: 4 },
   name: { color: colors.text, fontSize: 16, fontWeight: 'bold' },
   role: { color: colors.textMuted, fontSize: 14 },
-  badge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  badgeText: { color: colors.background, fontSize: 12, fontWeight: 'bold' },
 });

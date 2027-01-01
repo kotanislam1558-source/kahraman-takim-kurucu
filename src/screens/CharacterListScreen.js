@@ -14,7 +14,7 @@ function normalize(text) {
   return text.replace(/[İIı]/g, 'i').toLowerCase();
 }
 
-export default function CharacterListScreen() {
+export default function CharacterListScreen({ navigation }) {
   const { characters, loading, error } = useCharacters();
   const [search, setSearch] = useState('');
   const [selectedRole, setSelectedRole] = useState(ALL_ROLES);
@@ -48,7 +48,12 @@ export default function CharacterListScreen() {
       <FlatList
         data={filteredCharacters}
         keyExtractor={(item) => String(item.id)}
-        renderItem={({ item }) => <CharacterCard character={item} />}
+        renderItem={({ item }) => (
+          <CharacterCard
+            character={item}
+            onPress={() => navigation.navigate('Detail', { id: item.id })}
+          />
+        )}
         ListEmptyComponent={<Text style={styles.empty}>Aramana uygun karakter bulunamadı.</Text>}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.list}
