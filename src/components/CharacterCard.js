@@ -4,12 +4,15 @@ import CharacterImage from './CharacterImage';
 import DifficultyBadge from './DifficultyBadge';
 
 // Tek bir karakteri gösterir: görsel, ad, rol ve renkli zorluk etiketi.
-// inTeam true ise "✓ Takımda" işareti de görünür.
-export default function CharacterCard({ character, inTeam = false, onPress }) {
+// inTeam true ise "✓ Takımda" işareti, onRemove verilirse "Çıkar" butonu da görünür.
+export default function CharacterCard({ character, inTeam = false, onPress, onRemove }) {
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole="button"
+      // Kart basılabilir değilse (Takımım) ekran okuyucu içindeki Çıkar butonuna ulaşabilsin.
+      accessible={Boolean(onPress)}
+      accessibilityRole={onPress ? 'button' : undefined}
+      disabled={!onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <CharacterImage character={character} style={styles.image} initialSize={32} />
@@ -21,6 +24,16 @@ export default function CharacterCard({ character, inTeam = false, onPress }) {
         <View style={styles.bottomRow}>
           <DifficultyBadge difficulty={character.difficulty} />
           {inTeam && <Text style={styles.inTeam}>✓ Takımda</Text>}
+          {onRemove && (
+            <Pressable
+              onPress={onRemove}
+              accessibilityRole="button"
+              accessibilityLabel={`${character.name} takımdan çıkar`}
+              style={({ pressed }) => [styles.remove, pressed && styles.pressed]}
+            >
+              <Text style={styles.removeText}>Çıkar</Text>
+            </Pressable>
+          )}
         </View>
       </View>
     </Pressable>
@@ -43,4 +56,13 @@ const styles = StyleSheet.create({
   role: { color: colors.textMuted, fontSize: 14 },
   bottomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   inTeam: { color: colors.success, fontSize: 12, fontWeight: 'bold' },
+  remove: {
+    width: 72,
+    height: 32,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.danger,
+  },
+  removeText: { color: colors.text, fontSize: 13, fontWeight: 'bold' },
 });
