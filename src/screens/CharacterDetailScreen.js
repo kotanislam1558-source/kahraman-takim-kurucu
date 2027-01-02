@@ -1,10 +1,12 @@
 import Feather from '@expo/vector-icons/Feather';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Button from '../components/Button';
 import CharacterImage from '../components/CharacterImage';
 import DifficultyBadge from '../components/DifficultyBadge';
 import StatBar from '../components/StatBar';
 import { useCharacters } from '../context/CharactersContext';
+import { useTeam } from '../context/TeamContext';
 import { colors } from '../theme/colors';
 
 export default function CharacterDetailScreen({ route, navigation }) {
@@ -12,11 +14,13 @@ export default function CharacterDetailScreen({ route, navigation }) {
   const { id } = route.params;
   const { characters } = useCharacters();
   const character = characters.find((item) => item.id === id);
+  const { isInTeam, isFull, addToTeam, removeFromTeam } = useTeam();
+  const inTeam = isInTeam(id);
   const insets = useSafeAreaInsets();
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 24 + insets.bottom }}>
+      <ScrollView>
         <CharacterImage character={character} style={styles.image} initialSize={110} />
         <View style={styles.content}>
           <Text style={styles.name}>{character.name}</Text>
@@ -34,6 +38,19 @@ export default function CharacterDetailScreen({ route, navigation }) {
           </View>
         </View>
       </ScrollView>
+
+      {/* Karakter takımdaysa çıkarır, değilse ekler. Takım doluysa ekleme butonu pasif olur. */}
+      <View style={[styles.footer, { paddingBottom: 24 + insets.bottom }]}>
+        {inTeam ? (
+          <Button title="Takımdan Çıkar" color={colors.danger} onPress={() => removeFromTeam(id)} />
+        ) : (
+          <Button
+            title={isFull ? 'Takım Dolu' : 'Takıma Ekle'}
+            disabled={isFull}
+            onPress={() => addToTeam(id)}
+          />
+        )}
+      </View>
 
       <Pressable
         onPress={() => navigation.goBack()}
@@ -57,6 +74,7 @@ const styles = StyleSheet.create({
   description: { marginTop: 20, color: colors.textMuted, fontSize: 15, lineHeight: 22 },
   sectionTitle: { marginTop: 32, color: colors.text, fontSize: 20, fontWeight: 'bold' },
   stats: { marginTop: 16, gap: 16 },
+  footer: { paddingHorizontal: 24, paddingTop: 12 },
   // Görselin üzerinde durması için normal akıştan çıkarılır.
   back: {
     position: 'absolute',
