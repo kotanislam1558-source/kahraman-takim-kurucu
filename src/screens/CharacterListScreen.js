@@ -5,6 +5,7 @@ import CharacterCard from '../components/CharacterCard';
 import RoleFilter from '../components/RoleFilter';
 import StatusView from '../components/StatusView';
 import { useCharacters } from '../context/CharactersContext';
+import { useTeam } from '../context/TeamContext';
 import { colors } from '../theme/colors';
 
 const ALL_ROLES = 'Tümü';
@@ -16,6 +17,7 @@ function normalize(text) {
 
 export default function CharacterListScreen({ navigation }) {
   const { characters, loading, error } = useCharacters();
+  const { isInTeam } = useTeam();
   const [search, setSearch] = useState('');
   const [selectedRole, setSelectedRole] = useState(ALL_ROLES);
 
@@ -51,6 +53,7 @@ export default function CharacterListScreen({ navigation }) {
         renderItem={({ item }) => (
           <CharacterCard
             character={item}
+            inTeam={isInTeam(item.id)}
             onPress={() => navigation.navigate('Detail', { id: item.id })}
           />
         )}

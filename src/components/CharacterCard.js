@@ -3,8 +3,9 @@ import { colors } from '../theme/colors';
 import CharacterImage from './CharacterImage';
 import DifficultyBadge from './DifficultyBadge';
 
-// Listede tek bir karakteri gösterir: görsel, ad, rol ve renkli zorluk etiketi.
-export default function CharacterCard({ character, onPress }) {
+// Tek bir karakteri gösterir: görsel, ad, rol ve renkli zorluk etiketi.
+// inTeam true ise "✓ Takımda" işareti de görünür.
+export default function CharacterCard({ character, inTeam = false, onPress }) {
   return (
     <Pressable
       onPress={onPress}
@@ -17,7 +18,10 @@ export default function CharacterCard({ character, onPress }) {
           {character.name}
         </Text>
         <Text style={styles.role}>{character.role}</Text>
-        <DifficultyBadge difficulty={character.difficulty} />
+        <View style={styles.bottomRow}>
+          <DifficultyBadge difficulty={character.difficulty} />
+          {inTeam && <Text style={styles.inTeam}>✓ Takımda</Text>}
+        </View>
       </View>
     </Pressable>
   );
@@ -37,4 +41,6 @@ const styles = StyleSheet.create({
   info: { flex: 1, gap: 4 },
   name: { color: colors.text, fontSize: 16, fontWeight: 'bold' },
   role: { color: colors.textMuted, fontSize: 14 },
+  bottomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  inTeam: { color: colors.success, fontSize: 12, fontWeight: 'bold' },
 });
